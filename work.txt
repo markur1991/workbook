@@ -1,0 +1,2111 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# 📊 Azure Cloud Governance Dashboard\n### Dashboard completo con filtros dinámicos, navegación por tabs, compliance y análisis temporal\n\n💡 **Usa los filtros arriba** | **Navega por tabs** | **Click en \"Abrir →\" para gestionar recursos**\n\n---"
+      },
+      "name": "text - title"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "sub-param",
+            "version": "KqlParameterItem/1.0",
+            "name": "Subscriptions",
+            "type": 6,
+            "isRequired": true,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "includeAll": true
+            },
+            "defaultValue": "value::all"
+          },
+          {
+            "id": "rg-param",
+            "version": "KqlParameterItem/1.0",
+            "name": "ResourceGroup",
+            "label": "Resource Group",
+            "type": 2,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "query": "resources\n| distinct resourceGroup\n| order by resourceGroup asc",
+            "crossComponentResources": [
+              "{Subscriptions}"
+            ],
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "selectAllValue": "*"
+            },
+            "defaultValue": "value::all",
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          },
+          {
+            "id": "region-param",
+            "version": "KqlParameterItem/1.0",
+            "name": "Region",
+            "label": "Región",
+            "type": 2,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "query": "resources\n| distinct location\n| order by location asc",
+            "crossComponentResources": [
+              "{Subscriptions}"
+            ],
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "selectAllValue": "*"
+            },
+            "defaultValue": "value::all",
+            "queryType": 1,
+            "resourceType": "microsoft.resourcegraph/resources"
+          }
+        ],
+        "style": "pills",
+        "queryType": 1,
+        "resourceType": "microsoft.resourcegraph/resources"
+      },
+      "name": "parameters - filters"
+    },
+    {
+      "type": 11,
+      "content": {
+        "version": "LinkItem/1.0",
+        "style": "tabs",
+        "links": [
+          {
+            "id": "tab1",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "📊 Overview",
+            "subTarget": "Overview",
+            "style": "link"
+          },
+          {
+            "id": "tab2",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🔒 Seguridad",
+            "subTarget": "Security",
+            "style": "link"
+          },
+          {
+            "id": "tab3",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🖥️ VMs",
+            "subTarget": "VMs",
+            "style": "link"
+          },
+          {
+            "id": "tab4",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "💰 Costos",
+            "subTarget": "Cost",
+            "style": "link"
+          },
+          {
+            "id": "tab5",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🌐 Red",
+            "subTarget": "Network",
+            "style": "link"
+          },
+          {
+            "id": "tab6",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "📋 Compliance",
+            "subTarget": "Compliance",
+            "style": "link"
+          },
+          {
+            "id": "tab7",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🗄️ Databases",
+            "subTarget": "Databases",
+            "style": "link"
+          },
+          {
+            "id": "tab8",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🔐 Identidad",
+            "subTarget": "Identity",
+            "style": "link"
+          },
+          {
+            "id": "tab9",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "🔄 Backup",
+            "subTarget": "Backup",
+            "style": "link"
+          },
+          {
+            "id": "tab10",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "📈 Tendencias",
+            "subTarget": "Trends",
+            "style": "link"
+          }
+        ]
+      },
+      "name": "tabs"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 📈 KPIs Principales"
+            },
+            "name": "text - kpi"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| summarize TotalResources = count()",
+              "size": 4,
+              "title": "Total Recursos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - total"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/subscriptions'\n| summarize Subscriptions = count()",
+              "size": 4,
+              "title": "Suscripciones",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - subs"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type =~ 'microsoft.compute/virtualmachines'\n| summarize TotalVMs = count()",
+              "size": 4,
+              "title": "Total VMs",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - vms"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type =~ 'microsoft.storage/storageaccounts'\n| summarize StorageAccounts = count()",
+              "size": 4,
+              "title": "Storage Accounts",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - storage"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.compute/disks'\n| where properties.diskState == 'Unattached'\n| union (\n    resources\n    | where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n    | where type =~ 'microsoft.network/publicipaddresses'\n    | where properties.ipConfiguration == '' or isnull(properties.ipConfiguration)\n)\n| summarize OrphanedResources = count()",
+              "size": 4,
+              "title": "Recursos Huérfanos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - orphaned"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "---\n## 📊 Distribución de Recursos"
+            },
+            "name": "text - dist"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type !contains 'networkinterfaces'\n    and type !contains 'disks'\n    and type !contains 'extensions'\n| extend ResourceCategory = case(\n    type contains 'virtualmachines', '🖥️ VM',\n    type contains 'sql', '🗄️ SQL',\n    type contains 'cosmosdb', '🌐 Cosmos',\n    type contains 'storageaccounts', '💾 Storage',\n    type contains 'keyvaults', '🔐 KeyVault',\n    type contains 'web/sites', '🌍 AppService',\n    type contains 'kubernetes', '☸️ AKS',\n    type\n)\n| summarize count() by ResourceCategory\n| order by count_ desc\n| take 10",
+              "size": 1,
+              "title": "Top 10 Tipos de Recursos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "50",
+            "name": "chart - types"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| summarize count() by location\n| order by count_ desc\n| take 15",
+              "size": 0,
+              "title": "Recursos por Región",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "barchart"
+            },
+            "customWidth": "50",
+            "name": "chart - regions"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "---\n## 🌍 Distribución Geográfica"
+            },
+            "name": "text - geo"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| summarize ['Recursos'] = count() by ['Región'] = location\n| order by ['Recursos'] desc\n| take 10",
+              "size": 0,
+              "title": "Top 10 Regiones",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Recursos",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "purple"
+                    }
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - regions"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| summarize ['Recursos'] = count() by ['Resource Group'] = resourceGroup, subscriptionId\n| order by ['Recursos'] desc\n| take 15",
+              "size": 0,
+              "title": "Top 15 Resource Groups",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup",
+                      "showIcon": false
+                    }
+                  },
+                  {
+                    "columnMatch": "Recursos",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "blue"
+                    }
+                  }
+                ],
+                "labelSettings": [
+                  {
+                    "columnId": "subscriptionId",
+                    "label": "Subscription ID"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - rgs"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "---\n## 📊 Vista por Suscripción"
+            },
+            "name": "text - subs"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/subscriptions'\n| project subscriptionId, ['Nombre'] = name\n| join kind=leftouter (\n    resources\n    | summarize ['Recursos'] = count() by subscriptionId\n) on subscriptionId\n| project ['Nombre'], ['ID'] = subscriptionId, ['Recursos']\n| order by ['Recursos'] desc",
+              "size": 0,
+              "title": "Recursos por Suscripción",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Recursos",
+                    "formatter": 8,
+                    "formatOptions": {
+                      "palette": "green"
+                    }
+                  }
+                ],
+                "filter": true
+              }
+            },
+            "name": "table - subscriptions"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "list",
+              "links": [
+                {
+                  "id": "link1",
+                  "cellValue": "https://portal.azure.com/#view/Microsoft_Azure_Expert/AdvisorMenuBlade/~/overview",
+                  "linkTarget": "Url",
+                  "linkLabel": "🎯 Azure Advisor",
+                  "style": "link"
+                },
+                {
+                  "id": "link2",
+                  "cellValue": "https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/costanalysis",
+                  "linkTarget": "Url",
+                  "linkLabel": "💵 Cost Analysis",
+                  "style": "link"
+                },
+                {
+                  "id": "link3",
+                  "cellValue": "https://portal.azure.com/#view/Microsoft_Azure_Security/SecurityMenuBlade/~/0",
+                  "linkTarget": "Url",
+                  "linkLabel": "🛡️ Defender for Cloud",
+                  "style": "link"
+                }
+              ]
+            },
+            "name": "links - overview"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Overview"
+      },
+      "name": "group - overview"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🔒 Postura de Seguridad"
+            },
+            "name": "text - sec"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type =~ 'microsoft.storage/storageaccounts'\n| extend httpsOnly = tobool(properties.supportsHttpsTrafficOnly)\n| where httpsOnly == false\n| project \n    ['Nombre'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Problema'] = 'HTTPS no obligatorio',\n    id\n| union (\n    resources\n    | where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n    | where '*' in ({Region}) or location in ({Region})\n    | where type =~ 'microsoft.keyvault/vaults'\n    | extend softDeleteEnabled = tobool(properties.enableSoftDelete)\n    | where softDeleteEnabled == false\n    | project \n        ['Nombre'] = name,\n        ['Resource Group'] = resourceGroup,\n        ['Problema'] = 'Soft Delete OFF',\n        id\n)\n| union (\n    resources\n    | where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n    | where '*' in ({Region}) or location in ({Region})\n    | where type =~ 'microsoft.storage/storageaccounts'\n    | extend publicAccess = tostring(properties.publicNetworkAccess)\n    | extend defaultAction = tostring(properties.networkAcls.defaultAction)\n    | where publicAccess != 'Disabled' and defaultAction == 'Allow'\n    | project \n        ['Nombre'] = name,\n        ['Resource Group'] = resourceGroup,\n        ['Problema'] = 'Firewall abierto a todas las redes',\n        id\n)\n| union (\n    resources\n    | where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n    | where type =~ 'microsoft.web/sites'\n    | extend httpsOnly = tobool(properties.httpsOnly)\n    | where httpsOnly == false\n    | project \n        ['Nombre'] = name,\n        ['Resource Group'] = resourceGroup,\n        ['Problema'] = 'App Service sin HTTPS obligatorio',\n        id\n)",
+              "size": 0,
+              "title": "⚠️ Recursos con Problemas de Seguridad",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Problema",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "error",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - sec issues"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.compute/virtualmachines'\n| extend nicId = tostring(properties.networkProfile.networkInterfaces[0].id)\n| join kind=leftouter (\n    resources\n    | where type =~ 'microsoft.network/networkinterfaces'\n    | mvexpand ipconfig = properties.ipConfigurations\n    | extend publicIpId = tostring(ipconfig.properties.publicIPAddress.id)\n    | where isnotempty(publicIpId)\n    | project nicId = id, publicIpId\n) on nicId\n| where isnotempty(publicIpId)\n| project \n    ['VM'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Riesgo'] = '⚠️ Expuesta directamente a Internet',\n    id",
+              "size": 0,
+              "title": "🚨 VMs con IP Pública Directa",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Riesgo",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - vms public"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.network/networksecuritygroups'\n| mvexpand securityRule = properties.securityRules\n| extend \n    ruleName = tostring(securityRule.name),\n    sourceAddress = tostring(securityRule.properties.sourceAddressPrefix),\n    destinationPort = tostring(securityRule.properties.destinationPortRange),\n    access = tostring(securityRule.properties.access),\n    direction = tostring(securityRule.properties.direction)\n| where direction == 'Inbound' and access == 'Allow'\n| where sourceAddress in ('*', 'Internet', '0.0.0.0/0')\n| where destinationPort in ('22', '3389', '80', '443', '*')\n| project \n    ['NSG'] = name,\n    ['Regla'] = ruleName,\n    ['Puerto'] = destinationPort,\n    ['Resource Group'] = resourceGroup,\n    id",
+              "size": 0,
+              "title": "🔓 NSGs con Reglas Peligrosas (Any Source)",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Puerto",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "==",
+                          "thresholdValue": "3389",
+                          "representation": "4",
+                          "text": "RDP (3389)"
+                        },
+                        {
+                          "operator": "==",
+                          "thresholdValue": "22",
+                          "representation": "4",
+                          "text": "SSH (22)"
+                        },
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - nsgs"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Security"
+      },
+      "name": "group - security"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🖥️ Virtual Machines"
+            },
+            "name": "text - vms"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type =~ 'microsoft.compute/virtualmachines'\n| extend powerState = tostring(properties.extended.instanceView.powerState.code)\n| extend status = case(\n    powerState contains 'running', 'Running',\n    powerState contains 'stopped', 'Stopped',\n    powerState contains 'deallocated', 'Deallocated',\n    'Desconocido'\n)\n| summarize count() by status",
+              "size": 1,
+              "title": "Estado de VMs",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "33",
+            "name": "chart - vm status"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.compute/virtualmachines'\n| extend osType = tostring(properties.storageProfile.osDisk.osType)\n| summarize count() by osType",
+              "size": 1,
+              "title": "Windows vs Linux",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "33",
+            "name": "chart - os"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.compute/virtualmachines'\n| extend vmSize = tostring(properties.hardwareProfile.vmSize)\n| summarize count() by vmSize\n| order by count_ desc\n| take 10",
+              "size": 1,
+              "title": "Top 10 SKUs",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "34",
+            "name": "chart - skus"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where '*' in ({Region}) or location in ({Region})\n| where type =~ 'microsoft.compute/virtualmachines'\n| extend vmSize = tostring(properties.hardwareProfile.vmSize)\n| extend powerState = tostring(properties.extended.instanceView.powerState.code)\n| extend status = case(\n    powerState contains 'running', '🟢 Running',\n    powerState contains 'stopped', '🟡 Stopped',\n    powerState contains 'deallocated', '⚪ Deallocated',\n    '❓'\n)\n| project \n    ['VM'] = name,\n    ['SKU'] = vmSize,\n    ['Estado'] = status,\n    ['Resource Group'] = resourceGroup,\n    id\n| order by ['SKU'] asc, ['Estado'] asc",
+              "size": 0,
+              "title": "Todas las VMs",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "hierarchySettings": {
+                  "treeType": 1,
+                  "groupBy": [
+                    "SKU"
+                  ],
+                  "expandTopLevel": false
+                },
+                "labelSettings": [
+                  {
+                    "columnId": "SKU",
+                    "label": "SKU (Expandir para ver VMs)"
+                  },
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - all vms"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "VMs"
+      },
+      "name": "group - vms"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 💰 Optimización de Costos"
+            },
+            "name": "text - cost"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.compute/disks'\n| where properties.diskState == 'Unattached'\n| project \n    ['Nombre'] = name,\n    ['Tipo'] = 'Disco no Adjuntado',\n    ['Resource Group'] = resourceGroup,\n    ['Tamaño GB'] = properties.diskSizeGB,\n    ['SKU'] = sku.name,\n    id\n| union (\n    resources\n    | where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n    | where type =~ 'microsoft.network/publicipaddresses'\n    | where properties.ipConfiguration == '' or isnull(properties.ipConfiguration)\n    | project \n        ['Nombre'] = name,\n        ['Tipo'] = 'IP Pública no Asignada',\n        ['Resource Group'] = resourceGroup,\n        ['Tamaño GB'] = '',\n        ['SKU'] = sku.name,\n        id\n)\n| order by ['Tipo'] asc",
+              "size": 0,
+              "title": "💰 Recursos Huérfanos - Ahorro Potencial",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Tipo",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "60",
+            "name": "table - orphaned"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.compute/disks'\n| extend diskTier = case(\n    sku.name contains 'Premium', 'Premium SSD',\n    sku.name contains 'StandardSSD', 'Standard SSD',\n    sku.name contains 'Standard', 'Standard HDD',\n    sku.name\n)\n| summarize count() by diskTier",
+              "size": 1,
+              "title": "Distribución de Discos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "40",
+            "name": "chart - disks"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/resourcegroups'\n| project rgName = name, subscriptionId, id\n| join kind=leftouter (\n    resources\n    | summarize resourceCount = count() by resourceGroup\n) on $left.rgName == $right.resourceGroup\n| where isnull(resourceCount) or resourceCount == 0\n| project ['Resource Group Vacío'] = rgName, id\n| order by ['Resource Group Vacío'] asc",
+              "size": 0,
+              "title": "🗑️ Resource Groups Vacíos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - empty rgs"
+          },
+          {
+            "type": 11,
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "list",
+              "links": [
+                {
+                  "id": "link-cost",
+                  "cellValue": "https://portal.azure.com/#view/Microsoft_Azure_CostManagement/Menu/~/costanalysis",
+                  "linkTarget": "Url",
+                  "linkLabel": "💵 Ver Cost Analysis",
+                  "style": "link"
+                },
+                {
+                  "id": "link-advisor",
+                  "cellValue": "https://portal.azure.com/#view/Microsoft_Azure_Expert/AdvisorMenuBlade/~/Cost",
+                  "linkTarget": "Url",
+                  "linkLabel": "🎯 Recomendaciones de Ahorro",
+                  "style": "link"
+                }
+              ]
+            },
+            "name": "links - cost"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Cost"
+      },
+      "name": "group - cost"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🌐 Conectividad y Red"
+            },
+            "name": "text - net"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| where type =~ 'microsoft.network/publicipaddresses'\n| project \n    ['Nombre'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['IP'] = tostring(properties.ipAddress),\n    ['Método'] = tostring(properties.publicIPAllocationMethod),\n    id",
+              "size": 0,
+              "title": "IPs Públicas",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - ips"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.network/virtualnetworks'\n| extend addressSpace = tostring(properties.addressSpace.addressPrefixes[0])\n| project \n    ['VNet'] = name,\n    ['Address Space'] = addressSpace,\n    ['Resource Group'] = resourceGroup,\n    ['Ubicación'] = location,\n    id",
+              "size": 0,
+              "title": "Virtual Networks",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - vnets"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Network"
+      },
+      "name": "group - network"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 📋 Compliance y Governance"
+            },
+            "name": "text - compliance"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend hasAnyTag = isnotempty(tags)\n| summarize \n    ConTags = countif(hasAnyTag),\n    SinTags = countif(not(hasAnyTag))\n| extend Total = ConTags + SinTags\n| extend Compliance = round((ConTags * 100.0) / Total, 1)\n| project Compliance",
+              "size": 4,
+              "title": "% Tag Compliance (Recursos)",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - compliance"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend hasAnyTag = isnotempty(tags)\n| summarize ConTags = countif(hasAnyTag)",
+              "size": 4,
+              "title": "Recursos Con Tags",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - with tags"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend hasAnyTag = isnotempty(tags)\n| summarize SinTags = countif(not(hasAnyTag))",
+              "size": 4,
+              "title": "Recursos Sin Tags",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - without tags"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/resourcegroups'\n| extend hasAnyTag = isnotempty(tags)\n| summarize ConTags = countif(hasAnyTag)",
+              "size": 4,
+              "title": "RGs Con Tags",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - rg with tags"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/resourcegroups'\n| extend hasAnyTag = isnotempty(tags)\n| summarize SinTags = countif(not(hasAnyTag))",
+              "size": 4,
+              "title": "RGs Sin Tags",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "20",
+            "name": "kpi - rg without tags"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend envTag = tostring(tags['Environment'])\n| extend envNormalized = case(\n    isempty(envTag), 'Sin Tag',\n    envTag\n)\n| summarize ['Recursos'] = count() by ['Environment'] = envNormalized\n| order by ['Recursos'] desc",
+              "size": 1,
+              "title": "Distribución por Environment",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "33",
+            "name": "chart - env"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend distributionListTag = tostring(tags['DistributionList'])\n| extend distListNormalized = case(\n    isempty(distributionListTag), 'Sin DistributionList',\n    distributionListTag\n)\n| summarize ['Recursos'] = count() by ['DistributionList'] = distListNormalized\n| order by ['Recursos'] desc\n| take 10",
+              "size": 1,
+              "title": "Top 10 Distribution Lists",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "33",
+            "name": "chart - distlist"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend hasAnyTag = isnotempty(tags)\n| summarize \n    ['Con Tags'] = countif(hasAnyTag),\n    ['Sin Tags'] = countif(not(hasAnyTag))",
+              "size": 1,
+              "title": "Recursos: Con/Sin Tags",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "34",
+            "name": "chart - tags status"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where '*' in ({ResourceGroup}) or resourceGroup in ({ResourceGroup})\n| extend \n    Application = tostring(tags['Application']),\n    CostCenter = tostring(tags['CostCenter']),\n    Department = tostring(tags['Department']),\n    DistributionList = tostring(tags['DistributionList']),\n    Environment = tostring(tags['Environment']),\n    Hyperscaler = tostring(tags['Hyperscaler']),\n    Location = tostring(tags['Location']),\n    Monitored = tostring(tags['Monitored']),\n    PlasmaRelated = tostring(tags['PlasmaRelated']),\n    ServiceName = tostring(tags['ServiceName'])\n| where isempty(Application) or isempty(CostCenter) or isempty(Department) or isempty(DistributionList) or isempty(Environment) or isempty(Hyperscaler) or isempty(Location) or isempty(Monitored) or isempty(PlasmaRelated) or isempty(ServiceName)\n| extend missingTags = strcat(\n    iff(isempty(Application), 'Application, ', ''),\n    iff(isempty(CostCenter), 'CostCenter, ', ''),\n    iff(isempty(Department), 'Department, ', ''),\n    iff(isempty(DistributionList), 'DistributionList, ', ''),\n    iff(isempty(Environment), 'Environment, ', ''),\n    iff(isempty(Hyperscaler), 'Hyperscaler, ', ''),\n    iff(isempty(Location), 'Location, ', ''),\n    iff(isempty(Monitored), 'Monitored, ', ''),\n    iff(isempty(PlasmaRelated), 'PlasmaRelated, ', ''),\n    iff(isempty(ServiceName), 'ServiceName', '')\n)\n| extend missingTags = trim(' ,', missingTags)\n| project \n    ['Recurso'] = name,\n    ['Tipo'] = type,\n    ['Resource Group'] = resourceGroup,\n    ['Tags Faltantes'] = missingTags,\n    id\n| order by ['Tags Faltantes'] asc",
+              "size": 0,
+              "title": "⚠️ Recursos sin Tags Obligatorios",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Tags Faltantes",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - missing tags"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resourcecontainers\n| where type == 'microsoft.resources/resourcegroups'\n| extend \n    Application = tostring(tags['Application']),\n    CostCenter = tostring(tags['CostCenter']),\n    Department = tostring(tags['Department']),\n    DistributionList = tostring(tags['DistributionList']),\n    Environment = tostring(tags['Environment']),\n    Hyperscaler = tostring(tags['Hyperscaler']),\n    Location = tostring(tags['Location']),\n    Monitored = tostring(tags['Monitored']),\n    PlasmaRelated = tostring(tags['PlasmaRelated']),\n    ServiceName = tostring(tags['ServiceName']),\n    ChangeID = tostring(tags['ChangeID']),\n    CreationDate = tostring(tags['CreationDate'])\n| where isempty(Application) or isempty(CostCenter) or isempty(Department) or isempty(DistributionList) or isempty(Environment) or isempty(Hyperscaler) or isempty(Location) or isempty(Monitored) or isempty(PlasmaRelated) or isempty(ServiceName) or isempty(ChangeID) or isempty(CreationDate)\n| extend missingTags = strcat(\n    iff(isempty(Application), 'Application, ', ''),\n    iff(isempty(CostCenter), 'CostCenter, ', ''),\n    iff(isempty(Department), 'Department, ', ''),\n    iff(isempty(DistributionList), 'DistributionList, ', ''),\n    iff(isempty(Environment), 'Environment, ', ''),\n    iff(isempty(Hyperscaler), 'Hyperscaler, ', ''),\n    iff(isempty(Location), 'Location, ', ''),\n    iff(isempty(Monitored), 'Monitored, ', ''),\n    iff(isempty(PlasmaRelated), 'PlasmaRelated, ', ''),\n    iff(isempty(ServiceName), 'ServiceName, ', ''),\n    iff(isempty(ChangeID), 'ChangeID, ', ''),\n    iff(isempty(CreationDate), 'CreationDate', '')\n)\n| extend missingTags = trim(' ,', missingTags)\n| project \n    ['Resource Group'] = name,\n    ['Subscription'] = subscriptionId,\n    ['Tags Faltantes'] = missingTags,\n    id\n| order by ['Tags Faltantes'] asc",
+              "size": 0,
+              "title": "⚠️ Resource Groups sin Tags Obligatorios",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Tags Faltantes",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - rg missing tags"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Compliance"
+      },
+      "name": "group - compliance"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🗄️ Bases de Datos"
+            },
+            "name": "text - db"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type in~(\n    'microsoft.sql/servers/databases',\n    'microsoft.documentdb/databaseaccounts',\n    'microsoft.dbforpostgresql/servers',\n    'microsoft.dbformysql/servers',\n    'microsoft.dbformariadb/servers'\n)\n| extend dbType = case(\n    type =~ 'microsoft.sql/servers/databases', '🗄️ SQL Database',\n    type =~ 'microsoft.documentdb/databaseaccounts', '🌐 Cosmos DB',\n    type =~ 'microsoft.dbforpostgresql/servers', '🐘 PostgreSQL',\n    type =~ 'microsoft.dbformysql/servers', '🐬 MySQL',\n    type =~ 'microsoft.dbformariadb/servers', '🗂️ MariaDB',\n    type\n)\n| summarize count() by dbType",
+              "size": 1,
+              "title": "Distribución por Tipo",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "50",
+            "name": "chart - db types"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.sql/servers/databases'\n| extend skuName = tostring(sku.name)\n| summarize count() by skuName\n| order by count_ desc",
+              "size": 1,
+              "title": "SQL Databases por SKU",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "piechart"
+            },
+            "customWidth": "50",
+            "name": "chart - sql sku"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type in~(\n    'microsoft.sql/servers/databases',\n    'microsoft.documentdb/databaseaccounts',\n    'microsoft.dbforpostgresql/servers',\n    'microsoft.dbformysql/servers'\n)\n| extend dbType = case(\n    type =~ 'microsoft.sql/servers/databases', 'SQL Database',\n    type =~ 'microsoft.documentdb/databaseaccounts', 'Cosmos DB',\n    type =~ 'microsoft.dbforpostgresql/servers', 'PostgreSQL',\n    type =~ 'microsoft.dbformysql/servers', 'MySQL',\n    type\n)\n| extend skuName = tostring(sku.name)\n| project \n    ['Database'] = name,\n    ['Tipo'] = dbType,\n    ['SKU'] = skuName,\n    ['Resource Group'] = resourceGroup,\n    ['Ubicación'] = location,\n    id",
+              "size": 0,
+              "title": "Inventario Completo de Bases de Datos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "hierarchySettings": {
+                  "treeType": 1,
+                  "groupBy": [
+                    "Tipo"
+                  ]
+                },
+                "labelSettings": [
+                  {
+                    "columnId": "Tipo",
+                    "label": "Tipo (Expandir)"
+                  },
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - all dbs"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.sql/servers'\n| extend publicNetworkAccess = tostring(properties.publicNetworkAccess)\n| where publicNetworkAccess != 'Disabled'\n| project \n    ['SQL Server'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Problema'] = '⚠️ Acceso público habilitado',\n    id",
+              "size": 0,
+              "title": "⚠️ SQL Servers con Acceso Público",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Problema",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - public dbs"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Databases"
+      },
+      "name": "group - databases"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🔐 Identidad y Accesos"
+            },
+            "name": "text - identity"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.keyvault/vaults'\n| summarize ['Key Vaults'] = count()",
+              "size": 4,
+              "title": "Total Key Vaults",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "33",
+            "name": "kpi - kvs"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where identity has 'SystemAssigned' or identity has 'UserAssigned'\n| summarize ['Con Managed Identity'] = count()",
+              "size": 4,
+              "title": "Recursos con Managed Identity",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "33",
+            "name": "kpi - mi"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.keyvault/vaults'\n| extend softDelete = tobool(properties.enableSoftDelete)\n| where softDelete == false\n| summarize ['Sin Soft Delete'] = count()",
+              "size": 4,
+              "title": "Key Vaults sin Soft Delete",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "34",
+            "name": "kpi - kv issues"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.keyvault/vaults'\n| project \n    ['Key Vault'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Ubicación'] = location,\n    ['SKU'] = tostring(sku.name),\n    id",
+              "size": 0,
+              "title": "Key Vaults",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - kvs"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where identity has 'SystemAssigned' or identity has 'UserAssigned'\n| extend identityType = case(\n    identity.type =~ 'SystemAssigned', 'System-Assigned',\n    identity.type =~ 'UserAssigned', 'User-Assigned',\n    identity.type =~ 'SystemAssigned, UserAssigned', 'Ambas',\n    'Otro'\n)\n| project \n    ['Recurso'] = name,\n    ['Tipo'] = type,\n    ['Identity Type'] = identityType,\n    ['Resource Group'] = resourceGroup,\n    id",
+              "size": 0,
+              "title": "Recursos con Managed Identity",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - mi"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.keyvault/vaults'\n| extend softDelete = tobool(properties.enableSoftDelete)\n| extend purgeProtection = tobool(properties.enablePurgeProtection)\n| where softDelete == false or purgeProtection == false\n| extend issue = case(\n    softDelete == false and purgeProtection == false, 'Soft Delete y Purge Protection OFF',\n    softDelete == false, 'Soft Delete OFF',\n    purgeProtection == false, 'Purge Protection OFF',\n    'Otro'\n)\n| project \n    ['Key Vault'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Problema'] = issue,\n    id",
+              "size": 0,
+              "title": "⚠️ Key Vaults con Problemas de Configuración",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Problema",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": "Default",
+                          "representation": "warning",
+                          "text": "{0}"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "name": "table - kv issues"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Identity"
+      },
+      "name": "group - identity"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 🔄 Backup y Disaster Recovery"
+            },
+            "name": "text - backup"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.recoveryservices/vaults'\n| summarize ['Recovery Vaults'] = count()",
+              "size": 4,
+              "title": "Recovery Services Vaults",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "50",
+            "name": "kpi - vaults"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.compute/snapshots'\n| summarize ['Snapshots'] = count()",
+              "size": 4,
+              "title": "Disk Snapshots",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "card",
+              "textSettings": {
+                "style": "bignumber"
+              }
+            },
+            "customWidth": "50",
+            "name": "kpi - snapshots"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.recoveryservices/vaults'\n| project \n    ['Vault'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Ubicación'] = location,\n    ['SKU'] = tostring(sku.name),\n    id",
+              "size": 0,
+              "title": "Recovery Services Vaults",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - vaults"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| where type =~ 'microsoft.compute/snapshots'\n| extend createdDate = todatetime(properties.timeCreated)\n| extend daysOld = datetime_diff('day', now(), createdDate)\n| project \n    ['Snapshot'] = name,\n    ['Resource Group'] = resourceGroup,\n    ['Días Antigüedad'] = daysOld,\n    ['Tamaño GB'] = properties.diskSizeGB,\n    id\n| order by ['Días Antigüedad'] desc\n| take 20",
+              "size": 0,
+              "title": "Snapshots Más Antiguos",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Días Antigüedad",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": ">",
+                          "thresholdValue": "90",
+                          "representation": "warning",
+                          "text": "{0} días"
+                        },
+                        {
+                          "operator": "Default",
+                          "representation": "info",
+                          "text": "{0} días"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - snapshots"
+          },
+          {
+            "type": 1,
+            "content": {
+              "json": "💡 **Nota**: Para ver VMs sin backup configurado, necesitarías acceso a los datos de Azure Backup. Esta query muestra los componentes de infraestructura de backup disponibles."
+            },
+            "name": "text - note"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Backup"
+      },
+      "name": "group - backup"
+    },
+    {
+      "type": 12,
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "content": {
+              "json": "## 📈 Tendencias y Análisis Temporal"
+            },
+            "name": "text - trends"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| extend createdDate = todatetime(properties.createdTime)\n| where isnotnull(createdDate)\n| where createdDate >= ago(90d)\n| summarize count() by bin(createdDate, 7d)\n| order by createdDate asc\n| project ['Fecha'] = format_datetime(createdDate, 'yyyy-MM-dd'), ['Nuevos Recursos'] = count_",
+              "size": 0,
+              "title": "Recursos Creados (Últimos 90 días)",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "linechart",
+              "chartSettings": {
+                "showLegend": false
+              }
+            },
+            "customWidth": "50",
+            "name": "chart - growth"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| extend createdDate = todatetime(properties.createdTime)\n| where isnotnull(createdDate)\n| where createdDate >= ago(365d)\n| extend Mes = startofmonth(createdDate)\n| summarize ['Recursos Creados'] = count() by Mes\n| order by Mes asc\n| extend MesFormato = format_datetime(Mes, 'yyyy-MM')\n| project ['Mes'] = MesFormato, ['Recursos Creados']",
+              "size": 0,
+              "title": "Recursos Creados por Mes (Último Año)",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "barchart"
+            },
+            "customWidth": "50",
+            "name": "chart - monthly"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| extend createdDate = todatetime(properties.createdTime)\n| where isnotnull(createdDate)\n| where createdDate >= ago(30d)\n| project \n    ['Nombre'] = name,\n    ['Tipo'] = type,\n    ['Resource Group'] = resourceGroup,\n    ['Creado'] = format_datetime(createdDate, 'yyyy-MM-dd HH:mm'),\n    id\n| order by ['Creado'] desc\n| take 30",
+              "size": 0,
+              "title": "Últimos 30 Recursos Creados",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - recent"
+          },
+          {
+            "type": 3,
+            "content": {
+              "version": "KqlItem/1.0",
+              "query": "resources\n| extend createdDate = todatetime(properties.createdTime)\n| where isnotnull(createdDate)\n| where createdDate <= ago(365d)\n| where type !contains 'microsoft.network/virtualnetworks'\n| where type !contains 'microsoft.network/networksecuritygroups'\n| extend daysOld = datetime_diff('day', now(), createdDate)\n| project \n    ['Nombre'] = name,\n    ['Tipo'] = type,\n    ['Resource Group'] = resourceGroup,\n    ['Días de Antigüedad'] = daysOld,\n    ['Creado'] = format_datetime(createdDate, 'yyyy-MM-dd'),\n    id\n| order by ['Días de Antigüedad'] desc\n| take 30",
+              "size": 0,
+              "title": "Recursos Antiguos (>1 año) - Candidatos para Revisión",
+              "queryType": 1,
+              "resourceType": "microsoft.resourcegraph/resources",
+              "crossComponentResources": [
+                "{Subscriptions}"
+              ],
+              "visualization": "table",
+              "gridSettings": {
+                "formatters": [
+                  {
+                    "columnMatch": "Resource Group",
+                    "formatter": 14,
+                    "formatOptions": {
+                      "linkTarget": "ResourceGroup"
+                    }
+                  },
+                  {
+                    "columnMatch": "Días de Antigüedad",
+                    "formatter": 18,
+                    "formatOptions": {
+                      "thresholdsOptions": "icons",
+                      "thresholdsGrid": [
+                        {
+                          "operator": ">",
+                          "thresholdValue": "730",
+                          "representation": "warning",
+                          "text": "{0} días (>2 años)"
+                        },
+                        {
+                          "operator": "Default",
+                          "representation": "info",
+                          "text": "{0} días"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "columnMatch": "id",
+                    "formatter": 13,
+                    "formatOptions": {
+                      "linkTarget": "Resource",
+                      "linkLabel": "Abrir →",
+                      "linkIsContextBlade": true
+                    }
+                  }
+                ],
+                "filter": true,
+                "labelSettings": [
+                  {
+                    "columnId": "id",
+                    "label": "Acción"
+                  }
+                ]
+              }
+            },
+            "customWidth": "50",
+            "name": "table - old"
+          }
+        ]
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "Trends"
+      },
+      "name": "group - trends"
+    }
+  ],
+  "fallbackResourceIds": [
+    "azure monitor"
+  ],
+  "fromTemplateId": "sentinel-UserWorkbook",
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
